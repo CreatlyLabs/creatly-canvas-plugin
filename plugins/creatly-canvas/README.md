@@ -77,21 +77,21 @@ python3 scripts/package-workbuddy-connector.py main
 Codex：
 
 ```bash
-codex mcp add creatly --url https://creatly.cn/api/agent/mcp/v2
+codex mcp add creatly --url https://creatly.cn/api/agent/mcp/v3
 codex mcp login creatly
 ```
 
 Claude Code：
 
 ```text
-claude mcp add --transport http creatly https://creatly.cn/api/agent/mcp/v2
+claude mcp add --transport http creatly https://creatly.cn/api/agent/mcp/v3
 /mcp
 ```
 
 手动 HTTP MCP 配置：
 
 ```json
-{"mcpServers": {"creatly": {"type": "http", "url": "https://creatly.cn/api/agent/mcp/v2"}}}
+{"mcpServers": {"creatly": {"type": "http", "url": "https://creatly.cn/api/agent/mcp/v3"}}}
 ```
 
 手动 MCP 配置不包含插件创作技能；已通过插件连接时无需重复添加。

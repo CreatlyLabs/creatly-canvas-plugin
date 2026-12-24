@@ -12,6 +12,7 @@ ENVIRONMENTS = {
     'test': ('test', 'test.yuanji.studio', '测试', '0.2.29-test'),
     'production': ('main', 'creatly.cn', '生产', '0.2.29'),
 }
+MCP_PATH = '/api/agent/mcp/v3'
 REGIONS = ('cn', 'global')
 GLOBAL_DOMAIN = 'creatly.ai'
 
@@ -82,7 +83,7 @@ def configure(root, environment, openai_app_id=None, region='cn'):
     mapping_key = 'production-global' if region == 'global' else environment
     plugin = root / 'plugins/creatly-canvas'
     site = f'https://{domain}'
-    endpoint = f'{site}/api/agent/mcp/v2'
+    endpoint = f'{site}{MCP_PATH}'
     server = marketplace_name if environment == 'production' else f'creatly-{environment}'
     servers = {MCP_SERVER_NAME: {'type': 'http', 'url': endpoint}}
     def write_json(path, data):
@@ -135,7 +136,8 @@ def configure(root, environment, openai_app_id=None, region='cn'):
     for path in plugin.glob('skills/*/references/mcp-execution.md'):
         text = path.read_text()
         for known_domain in {domain for _, domain, _, _ in ENVIRONMENTS.values()} | {'yuanji.studio', GLOBAL_DOMAIN}:
-            text = text.replace(f'https://{known_domain}/api/agent/mcp/v2', endpoint)
+            for path_suffix in ('/api/agent/mcp/v2', MCP_PATH):
+                text = text.replace(f'https://{known_domain}{path_suffix}', endpoint)
         path.write_text(text)
     for path in [root / 'README.md', plugin / 'README.md']:
         old = path.read_text()
@@ -308,7 +310,7 @@ def render_deepseek(root, staged, domain, version, key):
         'name': name, 'version': version, 'type': 'module', 'main': './index.js',
         'description': 'Creatly Canvas for DeepSeek Harness', 'icon': './icon.svg',
         'dsh': {'bundle': {'patch': './cordis.patch.yml'}},
-        'creatly': {'server': server, 'url': f'https://{domain}/api/agent/mcp/v2',
+        'creatly': {'server': server, 'url': f'https://{domain}{MCP_PATH}',
                     'skillDescription': description},
     }
     (staged / 'package.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
@@ -383,7 +385,7 @@ def export_package(root, environment, client, output, openai_app_id=None, region
                                   for adapter in selected.values())
             (staged / 'INSTALL.md').write_text(f'''# Creatly {client} 安装包
 
-源分支：`{branch}`；版本：`{version}`；MCP：`https://{domain}/api/agent/mcp/v2`。
+源分支：`{branch}`；版本：`{version}`；MCP：`https://{domain}{MCP_PATH}`。
 
 本目录是参数生成的公开安装包，技能来自同一份 `creatly-canvas`，不包含私有电影制作方法。将本目录作为对应客户端的本地 marketplace 导入；完整使用说明见 [README](README.md)。WorkBuddy 的完整安装及 OAuth 尚需实测。
 

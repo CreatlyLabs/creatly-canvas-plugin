@@ -20,7 +20,7 @@
   "mcpServers": {
     "creatly": {
       "type": "http",
-      "url": "https://creatly.cn/api/agent/mcp/v2"
+      "url": "https://creatly.cn/api/agent/mcp/v3"
     }
   },
   "defaultEnabled": false

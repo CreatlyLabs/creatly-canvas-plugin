@@ -36,7 +36,7 @@ async function verify(key: string, domain: string, server: string) {
       },
     })
     assert.equal(account, server)
-    assert.equal(endpoint, 'https://' + domain + '/api/agent/mcp/v2')
+    assert.equal(endpoint, 'https://' + domain + '/api/agent/mcp/v3')
     assert.ok(provider)
     const [skill] = (await provider.list()).candidates
     assert.equal(skill.name, 'creatly-canvas')
