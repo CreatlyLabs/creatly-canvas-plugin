@@ -158,4 +158,4 @@ python3 scripts/configure-environment.py main --client workbuddy
 
 在 DeepSeek Harness 的「插件 → 添加插件」中选择生成的目录（包含 package.json 和 cordis.patch.yml）。启用插件，点击「连接 Creatly」并完成授权，在新会话中让 creatly-canvas 列出项目。只启用当前站点对应的包。如果已手动添加同名 MCP 服务器，请先确认是否需要停用旧连接，避免重复注册。
 
-运行 `python3 scripts/build-deepseek.py` 生成四份可分发 ZIP。发布时将 dist/creatly-canvas-*.zip 同步到前端 apps/ailsc-global/public/plugins/deepseek/。下载后先解压，再导入包含 package.json 的目录。
+插件页与其他客户端共用仓库拉取和环境打包流程。发布前请确保目标分支支持 `--client deepseek`。如需离线验收，可运行 `python3 scripts/build-deepseek.py` 生成四套测试包，再使用 Node.js 26 运行 `node scripts/deepseek.test.ts`。

@@ -1,4 +1,4 @@
-"""Build reproducible, public DeepSeek Harness downloads for the plugin page."""
+"""Build reproducible, DeepSeek Harness archives for offline verification."""
 from pathlib import Path
 import subprocess
 import sys
