@@ -110,7 +110,7 @@ claude mcp add --transport http creatly https://creatly.cn/api/agent/mcp/v2
 
 ## 维护环境版本
 
-同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；每个分支都包含三种客户端的适配。
+同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；Codex、Claude Code 和 WorkBuddy 使用 marketplace，DeepSeek Harness 单独导出原生插件。
 
 拉取对应分支后，默认同步全部客户端配置：
 
@@ -151,3 +151,11 @@ python3 scripts/configure-environment.py main --client workbuddy
 ## 生成确认
 
 先核对用户要求、当前模型配置与真实报价，按已授权范围和预算提交并传入 maxCredits。未授权的新增支出在对话中确认；已批准的范围不重复询问。超时先查原任务，任务成功后再核对目标节点实际媒体，不重复扣费修复挂载问题。
+
+## DeepSeek Harness
+
+运行 `python3 scripts/configure-environment.py main --client deepseek` 导出国内版。海外版追加 `--region global`。开发和测试分别用 `dev`、`test` 替换 `main`。DeepSeek 使用独立的 DSH bundle 格式，单独导出，不随通用 marketplace 包发布。
+
+在 DeepSeek Harness 的「插件 → 添加插件」中选择生成的目录（包含 package.json 和 cordis.patch.yml）。启用插件，点击「连接 Creatly」并完成授权，在新会话中让 creatly-canvas 列出项目。只启用当前站点对应的包。如果已手动添加同名 MCP 服务器，请先确认是否需要停用旧连接，避免重复注册。
+
+运行 `python3 scripts/build-deepseek.py` 生成四份可分发 ZIP。发布时将 dist/creatly-canvas-*.zip 同步到前端 apps/ailsc-global/public/plugins/deepseek/。下载后先解压，再导入包含 package.json 的目录。
