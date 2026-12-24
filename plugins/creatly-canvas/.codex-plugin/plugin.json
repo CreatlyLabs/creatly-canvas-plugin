@@ -15,7 +15,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Creatly Canvas",
+    "displayName": "Creatly",
     "shortDescription": "读取与修改画布、上传素材、管理主体和媒体生成",
     "longDescription": "Read and update canvas nodes, upload local media, manage subjects, and submit authorized generation through the Creatly remote MCP server.",
     "developerName": "Creatly",
@@ -26,7 +26,9 @@
       "Interactive"
     ],
     "websiteURL": "https://test.yuanji.studio",
-    "brandColor": "#E5484D",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/composer-icon.png",
+    "brandColor": "#1F1F23",
     "defaultPrompt": [
       "使用 $creatly-canvas 找到我的项目，查看节点目录。",
       "使用 $creatly-canvas 上传这些素材并按我的要求放到画布。"

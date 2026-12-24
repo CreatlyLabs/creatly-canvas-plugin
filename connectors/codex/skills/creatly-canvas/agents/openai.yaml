@@ -1,0 +1,9 @@
+interface:
+  display_name: "Creatly"
+  short_description: "Read and update Creatly canvases, upload local assets, manage subjects, and run authorized media generation."
+  default_prompt: "Use $creatly-canvas to list my Creatly projects, update the requested nodes, and verify the results."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "creatly"
+      description: "Creatly remote MCP v3 server (https://creatly.ai/api/agent/mcp/v3)"

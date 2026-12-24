@@ -82,7 +82,7 @@ class EnvironmentPackagesTest(unittest.TestCase):
                     module.configure(root, env)
                     branch, domain, _, version = module.ENVIRONMENTS[env]
                     plugin = root / 'plugins/creatly-canvas'
-                    endpoint = f'https://{domain}/api/agent/mcp/v2'
+                    endpoint = f'https://{domain}/api/agent/mcp/v3'
                     expected = {'creatly': {'type': 'http', 'url': endpoint}}
                     for filename in ['.mcp.json', '.mcp.claude.json']:
                         self.assertEqual(json.loads((plugin / filename).read_text())['mcpServers'], expected)
@@ -109,12 +109,12 @@ class EnvironmentPackagesTest(unittest.TestCase):
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
             shutil.copy(ROOT / 'README.md', root / 'README.md')
             protocol = root / 'plugins/creatly-canvas/skills/creatly-canvas/references/mcp-execution.md'
-            protocol.write_text(protocol.read_text().replace('https://test.yuanji.studio/api/agent/mcp/v2', 'https://yuanji.studio/api/agent/mcp/v2'))
+            protocol.write_text(protocol.read_text().replace('https://test.yuanji.studio/api/agent/mcp/v3', 'https://yuanji.studio/api/agent/mcp/v2'))
             module.configure(root, 'production')
-            self.assertIn('https://creatly.cn/api/agent/mcp/v2', protocol.read_text())
+            self.assertIn('https://creatly.cn/api/agent/mcp/v3', protocol.read_text())
             self.assertNotIn('https://yuanji.studio/api/agent/mcp/v2', protocol.read_text())
             mcp = json.loads((root / 'plugins/creatly-canvas/.mcp.json').read_text())['mcpServers']
-            self.assertEqual(mcp, {'creatly': {'type': 'http', 'url': 'https://creatly.cn/api/agent/mcp/v2'}})
+            self.assertEqual(mcp, {'creatly': {'type': 'http', 'url': 'https://creatly.cn/api/agent/mcp/v3'}})
 
     def test_same_environment_upgrade_keeps_oauth_connection_identity(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -153,7 +153,7 @@ class EnvironmentPackagesTest(unittest.TestCase):
             server = config['mcpServers']['creatly']
             self.assertEqual(set(server), {'type', 'url'})
             self.assertEqual(server['type'], 'http')
-            self.assertEqual(server['url'], f'{site}/api/agent/mcp/v2')
+            self.assertEqual(server['url'], f'{site}/api/agent/mcp/v3')
 
 class ClientPackagesTest(unittest.TestCase):
     def copy_source(self, destination):
@@ -179,7 +179,7 @@ class ClientPackagesTest(unittest.TestCase):
                         plugin = output / 'plugins/creatly-canvas'
                         canonical = module.normalize_environment(env)
                         branch, domain, _, version = module.ENVIRONMENTS[canonical]
-                        expected = {'creatly': {'type': 'http', 'url': f'https://{domain}/api/agent/mcp/v2'}}
+                        expected = {'creatly': {'type': 'http', 'url': f'https://{domain}/api/agent/mcp/v3'}}
                         for host, (manifest_dir, marketplace_dir, mcp_file) in module.CLIENTS.items():
                             selected = client in ('all', host)
                             self.assertEqual((plugin / manifest_dir).exists(), selected)
@@ -310,7 +310,7 @@ class ClientPackagesTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), str(output.resolve()))
             manifest = json.loads((output / 'plugins/creatly-canvas/.codebuddy-plugin/plugin.json').read_text())
-            self.assertEqual(manifest['mcpServers']['creatly']['url'], 'https://creatly.cn/api/agent/mcp/v2')
+            self.assertEqual(manifest['mcpServers']['creatly']['url'], 'https://creatly.cn/api/agent/mcp/v3')
             self.assertFalse((output / 'plugins/creatly-canvas/.codex-plugin').exists())
 
     def test_global_exports_keep_domestic_identity_and_bindings_separate(self):
@@ -342,12 +342,12 @@ class ClientPackagesTest(unittest.TestCase):
                             self.assertEqual(market['name'], marketplace)
                             servers = (json.loads((plugin / mcp_file).read_text())['mcpServers']
                                        if mcp_file else data['mcpServers'])
-                            self.assertEqual(servers['creatly']['url'], f'https://{domain}/api/agent/mcp/v2')
+                            self.assertEqual(servers['creatly']['url'], f'https://{domain}/api/agent/mcp/v3')
                         if client in ('codex', 'all'):
                             binding = json.loads((plugin / '.app.json').read_text())
                             self.assertEqual(binding['apps']['creatly']['id'], app_id)
                         protocol = (plugin / 'skills/creatly-canvas/references/mcp-execution.md').read_text()
-                        self.assertIn(f'https://{domain}/api/agent/mcp/v2', protocol)
+                        self.assertIn(f'https://{domain}/api/agent/mcp/v3', protocol)
                         exported = self.snapshot(output)
                         module.export_package(root, 'main', client, output, region=region)
                         self.assertEqual(exported, self.snapshot(output))
@@ -379,7 +379,7 @@ class ClientPackagesTest(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             connection = json.loads((output / 'plugins/creatly-canvas/.mcp.json').read_text())
-            self.assertEqual(connection['mcpServers']['creatly']['url'], 'https://creatly.ai/api/agent/mcp/v2')
+            self.assertEqual(connection['mcpServers']['creatly']['url'], 'https://creatly.ai/api/agent/mcp/v3')
             self.assertEqual(module.package_key('main', 'global'), 'main-global')
 
 if __name__ == '__main__': unittest.main()
