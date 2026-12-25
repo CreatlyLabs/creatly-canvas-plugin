@@ -24,7 +24,7 @@ parentNode 表示容器嵌套，parentIds 表示输入依赖：给 B 设置 pare
 
 保存返回的 elementId、subjectNodeId、generationNodeIds 和 assetTaskPlans，各自用途不互换。按用户要求创建基础形象或其他计划；基础三视图字段为 threeView，旧 triView 别名和 look 等字段是否可用只看实时定义。三视图计划需要真实基础形象绑定，文字写“沿用已有图”不等于传入图像。用户要求横版四视图时，使用[近景＋全身三视图模板](character-four-view.md)，默认按当前 Schema 写入图像节点；仅在用户明确要求主体建档时才使用主体资产计划，不新增 fourView 字段。建档和图片生成分别核对；待生成时不重建主体。
 
-引用优先使用读取结果的 mentionToken；只返回 mentionId 时按工具说明组成 token，重名不靠裸名称猜。先确认应用节点关联有效 elementId，主体 assets 中有实际文件。当前 v2 写入不接受 generationParams.elementBindings：在 content 中使用真实 token，让服务端解析后读回检查。读取结果包含的 referenceMode、selectedAssetIds 等字段不自动成为可写参数。
+引用优先使用读取结果的 mentionToken；只返回 mentionId 时按工具说明组成 token，重名不靠裸名称猜。先确认应用节点关联有效 elementId，主体 assets 中有实际文件。写入字段以实时 Schema 为准，默认在 content 中使用真实 token，让服务端解析后读回检查。读取结果包含的 referenceMode、selectedAssetIds 等字段不自动成为可写参数。
 
 “正式主体不存在或已删除”时核对项目、应用节点、elementId、主体记录与媒体；空关联容器不是有效主体，不通过换 ID、改数据库或重复付费生成排错。
 

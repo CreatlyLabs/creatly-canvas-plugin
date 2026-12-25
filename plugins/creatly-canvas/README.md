@@ -77,21 +77,21 @@ python3 scripts/package-workbuddy-connector.py dev
 Codex：
 
 ```bash
-codex mcp add creatly-dev --url https://dev.yuanji.studio/api/agent/mcp/v2
+codex mcp add creatly-dev --url https://dev.yuanji.studio/api/agent/mcp/v3
 codex mcp login creatly-dev
 ```
 
 Claude Code：
 
 ```text
-claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/mcp/v2
+claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/mcp/v3
 /mcp
 ```
 
 手动 HTTP MCP 配置：
 
 ```json
-{"mcpServers": {"creatly-dev": {"type": "http", "url": "https://dev.yuanji.studio/api/agent/mcp/v2"}}}
+{"mcpServers": {"creatly-dev": {"type": "http", "url": "https://dev.yuanji.studio/api/agent/mcp/v3"}}}
 ```
 
 手动 MCP 配置不包含插件创作技能；已通过插件连接时无需重复添加。
@@ -110,7 +110,7 @@ claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/
 
 ## 维护环境版本
 
-同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；每个分支都包含三种客户端的适配。
+同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；Codex、Claude Code 和 WorkBuddy 使用 marketplace，DeepSeek Harness 单独导出原生插件。
 
 拉取对应分支后，默认同步全部客户端配置：
 

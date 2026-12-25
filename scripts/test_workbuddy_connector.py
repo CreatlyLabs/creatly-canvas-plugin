@@ -48,13 +48,13 @@ class WorkBuddyConnectorTest(unittest.TestCase):
                     self.assertEqual(metadata['server_auth'], {
                         'auth_type': 'mcp_oauth',
                         'data': {'mcp_oauth': {
-                            'server_url': f'https://{domain}/api/agent/mcp/v2',
+                            'server_url': f'https://{domain}/api/agent/mcp/v3',
                             'scopes': 'mcp:read mcp:write mcp:generate',
                         }},
                     })
                     mcp = json.loads((output / 'mcp.json').read_text())
                     self.assertEqual(mcp, {'mcpServers': {metadata['source']: {
-                        'type': 'streamableHttp', 'url': f'https://{domain}/api/agent/mcp/v2', 'timeout': 30000}}})
+                        'type': 'streamableHttp', 'url': f'https://{domain}/api/agent/mcp/v3', 'timeout': 30000}}})
                     skill = (output / 'skills/creatly-canvas/SKILL.md').read_text()
                     self.assertIn('@references/workbuddy-tools.md', skill)
                     self.assertIn(f'连接器自带的 {metadata["source"]} MCP', skill)
@@ -76,7 +76,7 @@ class WorkBuddyConnectorTest(unittest.TestCase):
                     for path in output.rglob('*'):
                         if path.is_file() and path.suffix in {'.md', '.json', '.yaml'}:
                             self.assertNotIn('\u5143\u6781', path.read_text(), str(path))
-                    self.assertIn(f'https://{domain}/api/agent/mcp/v2',
+                    self.assertIn(f'https://{domain}/api/agent/mcp/v3',
                                   (output / 'skills/creatly-canvas/references/mcp-execution.md').read_text())
                     with zipfile.ZipFile(archive) as z:
                         self.assertIsNone(z.testzip())
@@ -116,13 +116,13 @@ class WorkBuddyConnectorTest(unittest.TestCase):
             self.assertEqual(metadata['source'], 'creatly-canvas-global')
             self.assertTrue(archive.name.startswith('creatly-canvas-global-'))
             self.assertEqual(metadata['server_auth']['data']['mcp_oauth']['server_url'],
-                             'https://creatly.ai/api/agent/mcp/v2')
+                             'https://creatly.ai/api/agent/mcp/v3')
             mcp = json.loads((output / 'mcp.json').read_text())
             self.assertEqual(mcp['mcpServers']['creatly-canvas-global']['url'],
-                             'https://creatly.ai/api/agent/mcp/v2')
+                             'https://creatly.ai/api/agent/mcp/v3')
             protocol = (output / 'skills/creatly-canvas/references/mcp-execution.md').read_text()
-            self.assertIn('https://creatly.ai/api/agent/mcp/v2', protocol)
-            self.assertNotIn('https://creatly.cn/api/agent/mcp/v2', protocol)
+            self.assertIn('https://creatly.ai/api/agent/mcp/v3', protocol)
+            self.assertNotIn('https://creatly.cn/api/agent/mcp/v3', protocol)
             with zipfile.ZipFile(archive) as z:
                 self.assertIsNone(z.testzip())
                 self.assertEqual({name: z.read(name) for name in z.namelist()}, module.snapshot(output))
@@ -212,7 +212,7 @@ class WorkBuddyConnectorTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'declare server-side OAuth'):
                 module.validate_connector(output)
             data = json.loads(original)
-            data['server_auth']['data']['mcp_oauth']['server_url'] = 'https://test.yuanji.studio/api/agent/mcp/v2'
+            data['server_auth']['data']['mcp_oauth']['server_url'] = 'https://test.yuanji.studio/api/agent/mcp/v3'
             metadata_file.write_text(json.dumps(data))
             with self.assertRaisesRegex(ValueError, 'same MCP resource'):
                 module.validate_connector(output)

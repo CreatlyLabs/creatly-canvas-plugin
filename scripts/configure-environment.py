@@ -8,15 +8,17 @@ import tempfile
 from pathlib import Path
 
 ENVIRONMENTS = {
-    'dev': ('dev', 'dev.yuanji.studio', '开发', '0.2.29-dev'),
-    'test': ('test', 'test.yuanji.studio', '测试', '0.2.29-test'),
-    'production': ('main', 'creatly.cn', '生产', '0.2.29'),
+    'dev': ('dev', 'dev.yuanji.studio', '开发', '0.2.30-dev'),
+    'test': ('test', 'test.yuanji.studio', '测试', '0.2.30-test'),
+    'production': ('main', 'creatly.cn', '生产', '0.2.30'),
 }
 REGIONS = ('cn', 'global')
 GLOBAL_DOMAIN = 'creatly.ai'
 
 # Keep the host's OAuth credential identity stable when releasing a new plugin version.
 MCP_SERVER_NAME = 'creatly'
+MCP_ENDPOINT_PATH = '/api/agent/mcp/v3'
+LEGACY_MCP_ENDPOINT_PATHS = ('/api/agent/mcp/v2', MCP_ENDPOINT_PATH)
 
 # Each host discovers its own manifest; the workflow and remote backend are shared.
 CLIENTS = {
@@ -30,6 +32,7 @@ CLIENTS = {
 # these sources must never silently become part of every client download.
 PUBLIC_PLUGIN_FILES = (
     'README.md', 'docs/oauth-connection.md', 'docs/chat-connectors.md',
+    'assets/logo.png', 'assets/composer-icon.png',
     '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.codebuddy-plugin/plugin.json',
     '.mcp.json', '.mcp.claude.json',
     'scripts/README.md', 'scripts/upload_file.py', 'scripts/test_upload_file.py',
@@ -82,7 +85,7 @@ def configure(root, environment, openai_app_id=None, region='cn'):
     mapping_key = 'production-global' if region == 'global' else environment
     plugin = root / 'plugins/creatly-canvas'
     site = f'https://{domain}'
-    endpoint = f'{site}/api/agent/mcp/v2'
+    endpoint = f'{site}{MCP_ENDPOINT_PATH}'
     server = marketplace_name if environment == 'production' else f'creatly-{environment}'
     servers = {MCP_SERVER_NAME: {'type': 'http', 'url': endpoint}}
     def write_json(path, data):
@@ -115,6 +118,20 @@ def configure(root, environment, openai_app_id=None, region='cn'):
         if 'interface' in data: data['interface']['websiteURL'] = site
         if host == 'codebuddy': data['mcpServers'] = servers
         if host == 'codex':
+            if 'interface' in data:
+                data['interface']['displayName'] = 'Creatly'
+                if region == 'global':
+                    data['interface']['shortDescription'] = 'Read and update canvas nodes, upload assets, manage subjects, and run media generation.'
+                    data['interface']['defaultPrompt'] = [
+                        'Use $creatly-canvas to list my Creatly projects and inspect the canvas nodes.',
+                        'Use $creatly-canvas to upload these local assets and place them on my canvas.',
+                    ]
+                else:
+                    data['interface']['shortDescription'] = '读取与修改画布、上传素材、管理主体和媒体生成'
+                    data['interface']['defaultPrompt'] = [
+                        '使用 $creatly-canvas 找到我的项目，查看节点目录。',
+                        '使用 $creatly-canvas 上传这些素材并按我的要求放到画布。',
+                    ]
             if registered_app_id:
                 data['apps'] = './.app.json'
             else:
@@ -135,7 +152,8 @@ def configure(root, environment, openai_app_id=None, region='cn'):
     for path in plugin.glob('skills/*/references/mcp-execution.md'):
         text = path.read_text()
         for known_domain in {domain for _, domain, _, _ in ENVIRONMENTS.values()} | {'yuanji.studio', GLOBAL_DOMAIN}:
-            text = text.replace(f'https://{known_domain}/api/agent/mcp/v2', endpoint)
+            for known_path in LEGACY_MCP_ENDPOINT_PATHS:
+                text = text.replace(f'https://{known_domain}{known_path}', endpoint)
         path.write_text(text)
     for path in [root / 'README.md', plugin / 'README.md']:
         old = path.read_text()
@@ -261,7 +279,7 @@ claude mcp add --transport http {server} {endpoint}
 
 ## 维护环境版本
 
-同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；每个分支都包含三种客户端的适配。
+同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；Codex、Claude Code 和 WorkBuddy 使用 marketplace，DeepSeek Harness 单独导出原生插件。
 
 拉取对应分支后，默认同步全部客户端配置：
 
@@ -292,12 +310,48 @@ python3 scripts/configure-environment.py {branch}{region_argument} --client work
 '''
         path.write_text(header + tail)
 
+def render_deepseek(root, staged, domain, version, key):
+    plugin = staged / 'plugins/creatly-canvas'
+    server = 'creatly' if key == 'main' else 'creatly-' + key.removeprefix('main-')
+    name = 'dsh-' + server + '-canvas'
+    skill = (plugin / 'skills/creatly-canvas/SKILL.md').read_text()
+    description = next(line.removeprefix('description: ') for line in skill.splitlines()
+                       if line.startswith('description: '))
+    for filename in ['index.js', 'icon.svg']:
+        source = root / 'adapters/deepseek' / filename
+        if source.is_symlink() or not source.resolve().is_relative_to(root):
+            raise ValueError('Invalid DeepSeek adapter source.')
+        shutil.copyfile(source, staged / filename)
+    manifest = {
+        'name': name, 'version': version, 'type': 'module', 'main': './index.js',
+        'description': 'Creatly Canvas for DeepSeek Harness', 'icon': './icon.svg',
+        'dsh': {'bundle': {'patch': './cordis.patch.yml'}},
+        'creatly': {'server': server, 'url': f'https://{domain}{MCP_ENDPOINT_PATH}',
+                    'skillDescription': description},
+    }
+    (staged / 'package.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    (staged / 'cordis.patch.yml').write_text(f'- insert:\n    - id: {name}\n      name: {name}\n')
+    (staged / 'locale').mkdir()
+    for lang, message in [('en', 'Use Creatly projects and canvas tools in conversations.'),
+                          ('zh', '在对话中使用 Creatly 项目、画布和创作工具。')]:
+        meta = {'title': f'Creatly Canvas ({domain})', 'description': message}
+        (staged / f'locale/{lang}.json').write_text(json.dumps({'meta': meta}, ensure_ascii=False, indent=2) + '\n')
+    (staged / 'README.md').write_text(f"""# Creatly Canvas · DeepSeek Harness ({domain})
+
+在 DeepSeek Harness 的插件页选择添加插件，导入本目录。启用后点击连接 Creatly，登录并选择空间。
+在新会话中使用 creatly-canvas 查询项目。仅启用与当前站点对应的版本。
+
+In Plugins → Add plugin, select this directory. Enable it, connect Creatly and select a workspace.
+Start a new session and ask creatly-canvas to list projects. Enable only the bundle for your site.
+""")
+
+
 def export_package(root, environment, client, output, openai_app_id=None, region='cn'):
     """Render from shared sources in isolation; never overwrite an existing package."""
     environment = normalize_environment(environment)
     resolve_environment(environment, region)
-    if client not in (*CLIENTS, 'all'):
-        raise ValueError('Client must be all, codex, claude, or workbuddy.')
+    if client not in (*CLIENTS, 'deepseek', 'all'):
+        raise ValueError('Client must be all, codex, claude, deepseek, or workbuddy.')
     if openai_app_id is not None and client not in ('all', 'codex'):
         raise ValueError('--openai-app-id applies only to codex or all clients.')
     root, output = root.resolve(), output.resolve()
@@ -329,7 +383,7 @@ def export_package(root, environment, client, output, openai_app_id=None, region
                 shutil.copyfile(source, target)
         shutil.copy(root / 'README.md', staged / 'README.md')
         configure(staged, environment, openai_app_id, region)
-        selected = CLIENTS if client == 'all' else {client: CLIENTS[client]}
+        selected = CLIENTS if client == 'all' else {host: spec for host, spec in CLIENTS.items() if host == client}
         for host, (manifest, marketplace, connection) in CLIENTS.items():
             if host not in selected:
                 shutil.rmtree(plugin / manifest)
@@ -340,11 +394,14 @@ def export_package(root, environment, client, output, openai_app_id=None, region
             (plugin / '.app.json').unlink(missing_ok=True)
         shutil.rmtree(staged / 'config', ignore_errors=True)
         branch, domain, _, version = resolve_environment(environment, region)
-        manifests = '\n'.join(f'- `plugins/creatly-canvas/{adapter[0]}/plugin.json`'
-                              for adapter in selected.values())
-        (staged / 'INSTALL.md').write_text(f'''# Creatly {client} 安装包
+        if client == 'deepseek':
+            render_deepseek(root, staged, domain, version, package_key(environment, region))
+        else:
+            manifests = '\n'.join(f'- `plugins/creatly-canvas/{adapter[0]}/plugin.json`'
+                                  for adapter in selected.values())
+            (staged / 'INSTALL.md').write_text(f'''# Creatly {client} 安装包
 
-源分支：`{branch}`；版本：`{version}`；MCP：`https://{domain}/api/agent/mcp/v2`。
+源分支：`{branch}`；版本：`{version}`；MCP：`https://{domain}{MCP_ENDPOINT_PATH}`。
 
 本目录是参数生成的公开安装包，技能来自同一份 `creatly-canvas`，不包含私有电影制作方法。将本目录作为对应客户端的本地 marketplace 导入；完整使用说明见 [README](README.md)。WorkBuddy 的完整安装及 OAuth 尚需实测。
 
@@ -366,7 +423,7 @@ def export_package(root, environment, client, output, openai_app_id=None, region
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('environment', choices=(*ENVIRONMENTS, 'main'))
-    parser.add_argument('--client', choices=('all', *CLIENTS), default='all',
+    parser.add_argument('--client', choices=('all', 'deepseek', *CLIENTS), default='all',
                         help='Export only this client; default all configures the shared source in place.')
     parser.add_argument('--region', choices=REGIONS, default='cn',
                         help='Production site: cn (default) or global (creatly.ai).')

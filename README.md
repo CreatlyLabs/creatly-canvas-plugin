@@ -77,21 +77,21 @@ python3 scripts/package-workbuddy-connector.py dev
 Codex：
 
 ```bash
-codex mcp add creatly-dev --url https://dev.yuanji.studio/api/agent/mcp/v2
+codex mcp add creatly-dev --url https://dev.yuanji.studio/api/agent/mcp/v3
 codex mcp login creatly-dev
 ```
 
 Claude Code：
 
 ```text
-claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/mcp/v2
+claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/mcp/v3
 /mcp
 ```
 
 手动 HTTP MCP 配置：
 
 ```json
-{"mcpServers": {"creatly-dev": {"type": "http", "url": "https://dev.yuanji.studio/api/agent/mcp/v2"}}}
+{"mcpServers": {"creatly-dev": {"type": "http", "url": "https://dev.yuanji.studio/api/agent/mcp/v3"}}}
 ```
 
 手动 MCP 配置不包含插件创作技能；已通过插件连接时无需重复添加。
@@ -110,7 +110,7 @@ claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/
 
 ## 维护环境版本
 
-同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；每个分支都包含三种客户端的适配。
+同一个代码库共用 `skills/creatly-canvas`、执行协议和后端 MCP，客户端使用各自的 JSON 配置。`dev`、`test`、`main` 分支分别对应开发、测试、生产环境；Codex、Claude Code 和 WorkBuddy 使用 marketplace，DeepSeek Harness 单独导出原生插件。
 
 拉取对应分支后，默认同步全部客户端配置：
 
@@ -151,3 +151,11 @@ python3 scripts/configure-environment.py dev --client workbuddy
 ## 生成确认
 
 先核对用户要求、当前模型配置与真实报价，按已授权范围和预算提交并传入 maxCredits。未授权的新增支出在对话中确认；已批准的范围不重复询问。超时先查原任务，任务成功后再核对目标节点实际媒体，不重复扣费修复挂载问题。
+
+## DeepSeek Harness
+
+运行 `python3 scripts/configure-environment.py main --client deepseek` 导出国内版。海外版追加 `--region global`。开发和测试分别用 `dev`、`test` 替换 `main`。DeepSeek 使用独立的 DSH bundle 格式，单独导出，不随通用 marketplace 包发布。
+
+在 DeepSeek Harness 的「插件 → 添加插件」中选择生成的目录（包含 package.json 和 cordis.patch.yml）。启用插件，点击「连接 Creatly」并完成授权，在新会话中让 creatly-canvas 列出项目。只启用当前站点对应的包。如果已手动添加同名 MCP 服务器，请先确认是否需要停用旧连接，避免重复注册。
+
+插件页与其他客户端共用仓库拉取和环境打包流程。发布前请确保目标分支支持 `--client deepseek`。如需离线验收，可运行 `python3 scripts/build-deepseek.py` 生成四套测试包，再使用 Node.js 26 运行 `node scripts/deepseek.test.ts`。
