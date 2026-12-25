@@ -6,10 +6,10 @@ ChatGPT 与 Claude 聊天使用各自的平台连接远程 Creatly MCP，不需�
 
 | 环境 | MCP 地址 |
 | --- | --- |
-| 开发 | `https://dev.yuanji.studio/api/agent/mcp/v2` |
-| 测试 | `https://test.yuanji.studio/api/agent/mcp/v2` |
-| 国内正式 | `https://creatly.cn/api/agent/mcp/v2` |
-| 海外正式 | `https://creatly.ai/api/agent/mcp/v2` |
+| 开发 | `https://dev.yuanji.studio/api/agent/mcp/v3` |
+| 测试 | `https://test.yuanji.studio/api/agent/mcp/v3` |
+| 国内正式 | `https://creatly.cn/api/agent/mcp/v3` |
+| 海外正式 | `https://creatly.ai/api/agent/mcp/v3` |
 
 先用测试地址完成联调。各环境使用各自的账号、空间和画布数据，不会因切换网站而自动切换聊天连接。
 
