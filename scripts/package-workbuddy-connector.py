@@ -48,9 +48,9 @@ def validate_connector(directory):
     if set(mcp) != {'mcpServers'} or set(mcp['mcpServers']) != {metadata['source']}:
         raise ValueError('Exactly one MCP server matching connector source is required.')
     server = mcp['mcpServers'][metadata['source']]
-    valid_urls = {f'https://{domain}{environment_config.MCP_PATH}'
+    valid_urls = {f'https://{domain}{environment_config.MCP_ENDPOINT_PATH}'
                   for _, domain, _, _ in environment_config.ENVIRONMENTS.values()}
-    valid_urls.add(f'https://{environment_config.GLOBAL_DOMAIN}{environment_config.MCP_PATH}')
+    valid_urls.add(f'https://{environment_config.GLOBAL_DOMAIN}{environment_config.MCP_ENDPOINT_PATH}')
     if (set(server) != {'type', 'url', 'timeout'} or server['type'] != 'streamableHttp'
             or server['url'] not in valid_urls or server['timeout'] != 30000):
         raise ValueError('Invalid remote MCP transport, environment URL or timeout.')
@@ -130,7 +130,7 @@ def package_connector(root, environment, output, region='cn'):
             'server_auth': {
                 'auth_type': 'mcp_oauth',
                 'data': {'mcp_oauth': {
-                    'server_url': f'https://{domain}{environment_config.MCP_PATH}',
+                    'server_url': f'https://{domain}{environment_config.MCP_ENDPOINT_PATH}',
                     'scopes': 'mcp:read mcp:write mcp:generate',
                 }},
             },
@@ -145,7 +145,7 @@ def package_connector(root, environment, output, region='cn'):
         }
         (staged / 'connector-meta.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n')
         (staged / 'mcp.json').write_text(json.dumps({'mcpServers': {source: {
-            'type': 'streamableHttp', 'url': f'https://{domain}{environment_config.MCP_PATH}', 'timeout': 30000,
+            'type': 'streamableHttp', 'url': f'https://{domain}{environment_config.MCP_ENDPOINT_PATH}', 'timeout': 30000,
         }}}, ensure_ascii=False, indent=2) + '\n')
         copy_file(root / 'connectors/workbuddy/icon.png', staged / 'icon.png', root)
         skill = staged / 'skills/creatly-canvas'
