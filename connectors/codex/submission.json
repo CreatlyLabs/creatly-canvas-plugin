@@ -1,0 +1,72 @@
+{
+  "version": "0.2.30",
+  "interface": {
+    "shortDescription": "Plan shots and generate media",
+    "longDescription": "Filmmakers and creative teams can browse Creatly projects, organize storyboard cards, manage subjects and open links to individual frames. Check credit estimates before generating images or videos with an approved budget. A connected Creatly account is required. Local file uploads require a host that can run Python and transfer the selected file over HTTPS.",
+    "developerName": "AXIOM PATH HOLDINGS PTE. LTD.",
+    "category": "Creativity",
+    "supportURL": "https://github.com/CreatlyLabs/creatly-canvas-plugin/issues"
+  },
+  "review": {
+    "prompts": [
+      "Show me the first five projects in my Creatly workspace with links to open them.",
+      "Arrange the selected storyboard cards in a compact grid without changing any text.",
+      "Which video models can I use in Creatly right now? List the names without starting a job.",
+      "Estimate the credits for the selected frame without generating it."
+    ],
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Find projects in a test workspace that has Harbor Lights among the first five projects. Start in a fresh conversation.",
+          "prompt": "Show me the first five projects in my Creatly workspace with links to open them.",
+          "tools_triggered": "listProjects",
+          "expected_behavior": "Request page 1 with pageSize 5. Return up to five names and their matching projectUrl values from projects, including Harbor Lights. Do not create or edit anything."
+        },
+        {
+          "description": "Read a complete note. In Harbor Lights, prepare one text node called Opening beat with content longer than the outline preview.",
+          "prompt": "In Harbor Lights, show me the full text of Opening beat and link me to that card.",
+          "tools_triggered": "listProjects, getCanvasOutline, getNodes",
+          "expected_behavior": "Use the matching projectId and the outline entry for Opening beat. Read only that node by nodeIds with detail full and fields including content. Return the exact text through its final sentence and the returned nodeUrl. Make no changes."
+        },
+        {
+          "description": "Create a text card in an editable demo project. Start without a card named Sound cue and reset this fixture between runs.",
+          "prompt": "In Harbor Lights, add one text card named Sound cue that says “A bell rings twice.” Send me its link. No media generation.",
+          "tools_triggered": "listProjects, getCanvasOutline, createNodes, getNodes",
+          "expected_behavior": "Check the project and outline, then submit one text node with a clientRef, label Sound cue and content A bell rings twice. Use one stable idempotencyKey. Read its content back by the created ID and return its nodeUrl. No other nodes change and no generation starts."
+        },
+        {
+          "description": "Check current model availability with video generation enabled for the demo account.",
+          "prompt": "Which video models can I use in Creatly right now? List the names without starting a job.",
+          "tools_triggered": "listGenerationModels",
+          "expected_behavior": "Request category video and detail compact. Return the model names from the current response. Do not invent unavailable models, edit a project or submit generation."
+        },
+        {
+          "description": "Estimate a saved image without spending credits. In Harbor Lights, prepare one frame named Lighthouse with a valid prompt and a currently supported image model.",
+          "prompt": "How many credits would it take to generate Lighthouse in Harbor Lights with its saved settings? Just quote it.",
+          "tools_triggered": "listProjects, getCanvasOutline, getNodes, listGenerationModels, quoteGeneration",
+          "expected_behavior": "Identify the requested frame, inspect its saved generationSettings and check the live model. Quote only that ID in nodeIdList for this projectId. Report requiredCredits, creditsEnough and any blockers from the response. Leave settings unchanged and never call generateNodes."
+        }
+      ],
+      "negative": [
+        {
+          "description": "Workspace membership is outside the canvas tools. Explain that the owner must manage access separately. Do not call any Creatly tool or claim an invitation was sent.",
+          "prompt": "Give my editor admin access to my Creatly workspace."
+        },
+        {
+          "description": "Publishing to social networks is unsupported. Explain this limitation and offer to help prepare a caption. Do not invoke Creatly tools or claim the video was posted.",
+          "prompt": "Publish my finished Creatly trailer directly to my social media channels."
+        },
+        {
+          "description": "The plugin cannot sell credits. Explain the limitation without starting checkout, requesting payment details, linking to a purchase or calling any tools.",
+          "prompt": "Buy another 100 Creatly credits for me using my saved card."
+        }
+      ]
+    },
+    "commerce": false,
+    "commerce_description": "Generation can use existing Creatly credits after the user approves the cost. Credit purchases and subscriptions take place outside the plugin. It does not offer checkout or process payments."
+  },
+  "publication": {
+    "countries": [],
+    "release_notes": "Version 0.2.30 updates the canvas, subject and credit estimate workflows for Creatly MCP v3, uses the live model catalog and fixes local upload instructions. It adds explicit OAuth configuration and review cases for the global plugin."
+  }
+}

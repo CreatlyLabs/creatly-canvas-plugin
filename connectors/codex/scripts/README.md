@@ -1,19 +1,15 @@
-# Local Upload Helper (`upload_file.py`)
+# Local upload helper
 
-Helper script for uploading local media files to Creatly via signed HTTPS PUT URLs returned by `upload(action="prepare")`.
-
-## Commands
-
-Inspect a local file before calling `upload(action="prepare")`:
+Run these commands from the packaged `skills/creatly-canvas` directory with Python 3.8 or newer on a host that permits local files and HTTPS PUT. Replace the example paths with the selected file and the private response file.
 
 ```bash
-python3 scripts/upload_file.py inspect /path/to/file.png
+python3 scripts/upload_file.py inspect "/path/to/file.png"
 ```
 
-Upload the file using the `0600` JSON saved from `upload(action="prepare")`:
+After `upload(action="prepare")`, save the actual response in a private temporary file with mode `0600`. Never put a signed URL on the command line.
 
 ```bash
-python3 scripts/upload_file.py put /path/to/file.png --prepare-json /tmp/creatly-upload.json
+python3 scripts/upload_file.py put "/path/to/file.png" --prepared "/private/path/prepared.json"
 ```
 
-Delete the temporary `--prepare-json` file after `upload(action="complete")` succeeds.
+Delete the temporary file after the PUT attempt, even on error. Keep the upload ID for [completion and recovery](../references/uploads.md).

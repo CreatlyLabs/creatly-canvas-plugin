@@ -19,5 +19,5 @@ Adapt medium/materials if the user specifies animation, 3D, or illustration:
 ## Canvas & Verification Notes
 
 - Create as a standard image node (`frame`) by default; only attach to a Subject Library asset plan if explicitly requested.
-- Follow [Media Generation](generation.md) for model selection, `calculateCredits`, and budget approval.
+- Follow [Media Generation](generation.md) for model selection, `quoteGeneration`, and budget approval.
 - Remember that a 4-view sheet is one composite image (not four separate source files) and that any unseen back details are extrapolated from the reference.

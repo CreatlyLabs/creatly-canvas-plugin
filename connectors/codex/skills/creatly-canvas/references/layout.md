@@ -14,4 +14,4 @@ When creating a batch of nodes/groups or tidying layout, use both horizontal and
 
 - Child `position` is relative to `parentNode`; groups are positioned relative to their parent container. Convert carefully when computing global bounds and writing back relative coordinates.
 - Layout updates modify only `position` and group `dimensions`—preserve IDs, labels, prompts, media, references, `parentIds`, and aspect ratios.
-- Read back updated coordinates to confirm zero overlaps and clean containment.
+- Check returned coordinates when available. If the server omits bounds, report that overlap and containment are unverified.

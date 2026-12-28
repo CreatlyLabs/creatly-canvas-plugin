@@ -1,6 +1,6 @@
 interface:
   display_name: "Creatly"
-  short_description: "Read and update Creatly canvases, upload local assets, manage subjects, and run authorized media generation."
+  short_description: "Edit storyboards and generate media in Creatly"
   default_prompt: "Use $creatly-canvas to list my Creatly projects, update the requested nodes, and verify the results."
 dependencies:
   tools:

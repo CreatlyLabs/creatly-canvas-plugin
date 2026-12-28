@@ -1,17 +1,17 @@
 # Video Prompting Specification (`[STYLE LOCK]` / `[SCENE / CONTINUITY]` / `[SHOTS]`)
 
-Use this specification whenever writing or revising video prompts on Creatly (e.g. Seedance 2.5 or other multi-shot video models). Every prompt must be self-contained—never reference prior chat turns ("same as before", "continue previous clip"). Shots *within* the same prompt may reference each other ("continuing the lunge from S01").
+Use this specification whenever writing or revising video prompts on Creatly. Every prompt must be self-contained—never reference prior chat turns ("same as before", "continue previous clip"). Shots *within* the same prompt may reference each other ("continuing the lunge from S01").
 
 ## 1. Segmentation & Timing
 
-- Respect the live model's duration window (e.g. Seedance 2.5: 4–30s).
+- Respect the live model's duration window from the full model catalog.
 - Split by location, time jump, or dramatic beat. When a segment exceeds ~8 shots, split into two ~10–15s clips sharing the same character, scene, and lighting references; describe the ending state of clip 1 as the starting state of clip 2.
-- If one shot repeatedly fails, isolate and test-shoot that single shot with the same references before merging back.
+- If one shot repeatedly fails, propose a separate test for that shot. Obtain approval for any additional spend before generating it.
 - Sum of all shot durations must equal the node duration.
 
 ## 2. Standard 3-Section Structure
 
-Use these exact section headers separated by a blank line. Do not add a `[SOUND]` section—embed dialogue and sound cues inside shots and set `bgm=true` (the master audio switch).
+Use these exact section headers separated by a blank line. Do not add a `[SOUND]` section—embed dialogue and sound cues inside shots and follow the requested sound settings when the model supports them.
 
 ```text
 [STYLE LOCK]
@@ -60,9 +60,9 @@ S02, 1.6–2.1s (0.5s). ...
 
 Reference order defines `[Image 1]`, `[Image 2]`, `[Audio 1]`, etc. Re-number immediately if any reference is added, removed, or reordered.
 
-- **Always use `REFERENCE` mode**—never mix `FIRST_FRAME` with `REFERENCE` in the same call. To anchor an opening frame, state `[Image 1] is the opening composition` in text.
+- For multi-reference prompts prefer `REFERENCE`. Use the model contract and user request to select compatible roles. To anchor an opening frame, state `[Image 1] is the opening composition` in text.
 - **Minimum size:** Every reference image must be at least **300 px on each side** (upscale smaller crops before uploading).
-- **Mandatory anchors:** Attach every on-screen character's finalized portrait, the scene reference(s) for the location (never omit the scene reference or the model will invent a new room), and a color card.
+- Use approved portraits, scene references and color cards when available and supported. Only upload files explicitly selected by the user.
 - **Explicit roles:** State what each reference locks *and* ignores (e.g. `[Image 3] locks likeness only—ignore studio background and gaze`, `[Image 4] locks room materials and furniture only—do not copy camera angle`, `[Audio 1] locks vocal timbre only—do not copy spoken words`).
 
 ## 5. Dialogue & Voiceover

@@ -1,19 +1,19 @@
 # Media Generation & Status
 
-Inspect the target nodes, references, and live model catalog via `listGenerationModels` (use `compact` to locate models, then `full` for the selected `modelIds`) before submitting generation. Live catalog capabilities always override static notes.
+## Choose settings from the live catalog
 
-## Default Models
+Use `getNodes` with full detail and `generationSettings` for a saved image or video. Read `generationParams` when references matter. Use `listGenerationModels` with the appropriate `category` and `detail="compact"` to discover available models. Inspect the selected `modelIds` with `detail="full"` before changing settings.
 
-Honor explicit user model/parameter choices first, and never overwrite or regenerate existing nodes just because defaults changed.
+Honor the user's explicit choice and preserve compatible saved settings. For new nodes, prefer a supported 2K image or 480p video with audio where available, subject to the user's instructions and budget. Use only parameters and durations confirmed by the live model. If a requested model is unavailable, report the limitation and ask before switching. Never regenerate to apply a new default.
 
-- **Image (when unspecified):** Creatly Sigma 2.5 Sunburst, 2K (`gpt-image-2.5-sunburst` / `image_gpt25_sunburst`, `resolution: "2k"`). Confirm exact writable fields against the live catalog; omit unsupported `function` or `quality: null`.
-- **Video (when unspecified):** Seedance 2.5, 480p, audio enabled (`generationParams.resolution = "480p"`, `generationParams.bgm = true`). Note: `bgm` is the master audio switch (dialogue + ambience + music); do not disable it if the user only wants no background music.
-- If a default is unavailable in the live catalog, report the gap instead of silently switching to another paid model or higher tier.
+## Quote before spending
 
-## Submit, Poll & Verify
+1. Match the requested nodes, prompts and references to the saved settings. Call `quoteGeneration` with `projectId` and `nodeIdList` containing only the selected image, video or audio IDs.
+2. Report `requiredCredits`, `creditsEnough` and any blockers. Stop for estimate-only requests, insufficient credits or a non-executable plan. Never initiate a purchase or direct the user to checkout.
+3. Confirm any unapproved scope or cost. Only then call `generateNodes` with `projectId`, `nodeIds`, a stable `idempotencyKey` and the approved integer `maxCredits`. Requote changes before submitting. Acceptance means the request was received, not that the media is ready.
 
-1. Verify node prompts, parameters, and reference ordering match the user's request.
-2. Call `calculateCredits` to get the real quote. Confirm any unapproved spend with the user, then pass the approved cap via `generateNodes.maxCredits`.
-3. Record `idempotencyKey`, `generationRef`, and `nodeId` from the submission response. Acceptance is not completion.
-4. Poll with `getGenerationStatus`, then confirm the mounted output via `getNodes(detail="full", fields=["media"])`. On timeout or transient error, poll the existing task rather than resubmitting with a new key.
-5. Deliver final statuses and clickable node links per [Reading & Delivery](reading.md#delivering-clickable-node-links). Do not claim visual quality passed unless you actually inspected the output media.
+## Check the result
+
+Keep the original key, returned `generationRef` and `nodeIds`. When the user asks for status or the next step needs the result, call `getGenerationStatus(generationRef=...)`. Check completed output using `getNodes` with full detail and `fields=["media"]`. If a submission times out without a reference, inspect the existing nodes and report any uncertainty. Do not submit again automatically.
+
+For a failed job, report the reason and the returned project link. Follow `retryPolicy` and leave a new attempt to the user. Follow [Reading & Delivery](reading.md#delivering-clickable-node-links) for links and statuses. Only describe visual quality after actually inspecting the output.
