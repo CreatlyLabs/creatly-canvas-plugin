@@ -18,7 +18,7 @@ class WorkBuddyConnectorTest(unittest.TestCase):
     def source(self, destination):
         files = ['plugins/creatly-canvas/' + name
                  for name in module.environment_config.PUBLIC_PLUGIN_FILES]
-        files += ['README.md', '.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
+        files += ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json',
                   '.codebuddy-plugin/marketplace.json', 'config/openai-apps.json',
                   'connectors/workbuddy/icon.png', 'connectors/workbuddy/tool-guide.md', 'connectors/workbuddy/oauth-connection.md']
         for relative in files:

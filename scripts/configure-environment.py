@@ -155,7 +155,11 @@ def configure(root, environment, openai_app_id=None, region='cn'):
             for known_path in LEGACY_MCP_ENDPOINT_PATHS:
                 text = text.replace(f'https://{known_domain}{known_path}', endpoint)
         path.write_text(text)
-    for path in [root / 'README.md', plugin / 'README.md']:
+    # The repository only ships the plugin guide. Exported bundles also get a top-level copy.
+    guides = [plugin / 'README.md']
+    if (root / 'README.md').is_file():
+        guides.append(root / 'README.md')
+    for path in guides:
         old = path.read_text()
         # Keep workflow documentation separate from generated installation instructions.
         tail = old[old.index('## 图片、视频、音频上传'):] if '## 图片、视频、音频上传' in old else old[old.index('## 生成确认'):]
@@ -387,7 +391,7 @@ def export_package(root, environment, client, output, openai_app_id=None, region
                 target = staged / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target)
-        shutil.copy(root / 'README.md', staged / 'README.md')
+        shutil.copy(plugin / 'README.md', staged / 'README.md')
         configure(staged, environment, openai_app_id, region)
         selected = CLIENTS if client == 'all' else {host: spec for host, spec in CLIENTS.items() if host == client}
         for host, (manifest, marketplace, connection) in CLIENTS.items():

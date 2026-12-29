@@ -19,7 +19,6 @@ class CodexSubmissionTest(unittest.TestCase):
         for directory in ['plugins', '.agents', '.claude-plugin', '.codebuddy-plugin', 'config', 'connectors/codex']:
             shutil.copytree(ROOT / directory, destination / directory,
                             ignore=shutil.ignore_patterns('node_modules', '__pycache__', '*.pyc'))
-        shutil.copy(ROOT / 'README.md', destination / 'README.md')
         return destination
 
     def test_global_codex_submission_has_root_manifest_icons_v3_mcp_and_clean_zip(self):
