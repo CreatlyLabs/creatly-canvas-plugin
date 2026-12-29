@@ -1,13 +1,11 @@
 # Creatly Canvas · 开发环境
 
-本分支 `dev` 通过远程 MCP 连接 [dev.yuanji.studio](https://dev.yuanji.studio/)，无需启动本地画布服务。
+本分支 `dev` 通过远程 MCP 连接 开发环境，无需启动本地画布服务。
 
 ## 环境对应
 
 | 环境 | 网站 | GitHub 分支 |
 | --- | --- | --- |
-| 开发 | https://dev.yuanji.studio | dev |
-| 测试 | https://test.yuanji.studio | test |
 | 国内生产 | https://creatly.cn | main（默认，或 --region cn） |
 | 海外生产 | https://creatly.ai | main --region global |
 
@@ -37,7 +35,7 @@ codex plugin add creatly-canvas@creatly
 /plugin install creatly-canvas@creatly
 ```
 
-首次连接时，按宿主提示完成 Creatly 的 OAuth 授权，在 **dev.yuanji.studio** 登录并选择空间。在会话里要求开始授权时，只发起一次宿主连接；宿主已打开网页后不再用浏览器或其他工具重复打开回执中的链接。之后由宿主保存凭据和自动刷新访问令牌；开启新任务、重启宿主或更新同一环境的插件时先复用已有连接，不每天执行 `/mcp` 验证。完整失效条件与排障见 [账号连接与续期](plugins/creatly-canvas/docs/oauth-connection.md)。
+首次连接时，按宿主提示完成 Creatly 的 OAuth 授权，在 **对应站点** 登录并选择空间。在会话里要求开始授权时，只发起一次宿主连接；宿主已打开网页后不再用浏览器或其他工具重复打开回执中的链接。之后由宿主保存凭据和自动刷新访问令牌；开启新任务、重启宿主或更新同一环境的插件时先复用已有连接，不每天执行 `/mcp` 验证。完整失效条件与排障见 [账号连接与续期](plugins/creatly-canvas/docs/oauth-connection.md)。
 
 本次升级更改了插件和 MCP 的内部名称，宿主可能将其识别为新连接；旧版用户如遇授权提示，需按宿主引导重新连接一次。旧正式域名迁移至 `creatly.cn` 时也可能需要重新授权。
 
@@ -74,25 +72,7 @@ python3 scripts/package-workbuddy-connector.py dev
 
 ## CLI / 手动 MCP 配置
 
-Codex：
-
-```bash
-codex mcp add creatly-dev --url https://dev.yuanji.studio/api/agent/mcp/v3
-codex mcp login creatly-dev
-```
-
-Claude Code：
-
-```text
-claude mcp add --transport http creatly-dev https://dev.yuanji.studio/api/agent/mcp/v3
-/mcp
-```
-
-手动 HTTP MCP 配置：
-
-```json
-{"mcpServers": {"creatly-dev": {"type": "http", "url": "https://dev.yuanji.studio/api/agent/mcp/v3"}}}
-```
+手动配置命令见[本分支插件安装指南](plugins/creatly-canvas/README.md)。
 
 手动 MCP 配置不包含插件创作技能；已通过插件连接时无需重复添加。
 
@@ -141,7 +121,7 @@ python3 scripts/configure-environment.py dev --client workbuddy
 ### 豆包与千问办公
 
 - 豆包：运行 `python3 scripts/configure-environment.py dev --client doubao`。在 `dist/dev/doubao` 目录用豆包开发者 CLI 执行 `dbx preview --plugin`，会上传临时测试版至当前账号。仅供开发者测试，公开安装须另行发布。
-- 千问办公：运行 `python3 scripts/configure-environment.py dev --client qwenwork`。在「扩展 → 专家套件 → 添加 → 上传套件」导入 `dist/dev/qwenwork/creatly-canvas.zip`，在连接器中单独配置 Streamable HTTP 和 OAuth，地址为 `https://dev.yuanji.studio/api/agent/mcp/v3`。
+- 千问办公：运行 `python3 scripts/configure-environment.py dev --client qwenwork`。在「扩展 → 专家套件 → 添加 → 上传套件」导入 `dist/dev/qwenwork/creatly-canvas.zip`，在连接器中单独配置 Streamable HTTP 和 OAuth，地址见[本分支插件安装指南](plugins/creatly-canvas/README.md)。
 
 ## 图片、视频、音频上传
 
