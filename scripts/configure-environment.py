@@ -168,17 +168,44 @@ def configure(root, environment, openai_app_id=None, region='cn'):
         if path == root / 'README.md': connection_guide = 'plugins/creatly-canvas/' + connection_guide
         if path == root / 'README.md': chat_guide = 'plugins/creatly-canvas/' + chat_guide
         if path == root / 'README.md': four_view_guide = 'plugins/creatly-canvas/' + four_view_guide
+        is_root = path == root / 'README.md'
+        hide_site = is_root and branch in ('dev', 'test')
+        site_link = f'{label}环境' if hide_site else f'[{domain}]({site}/)'
+        login_site = '对应站点' if hide_site else domain
+        internal_rows = '' if is_root else '''| 开发 | https://dev.yuanji.studio | dev |
+| 测试 | https://test.yuanji.studio | test |
+'''
+        manual_setup = '手动配置命令见[本分支插件安装指南](plugins/creatly-canvas/README.md)。\n\n' if hide_site else f'''Codex：
+
+```bash
+codex mcp add {server} --url {endpoint}
+codex mcp login {server}
+```
+
+Claude Code：
+
+```text
+claude mcp add --transport http {server} {endpoint}
+/mcp
+```
+
+手动 HTTP MCP 配置：
+
+```json
+{{"mcpServers": {{"{server}": {{"type": "http", "url": "{endpoint}"}}}}}}
+```
+
+'''
+        endpoint_reference = '地址见[本分支插件安装指南](plugins/creatly-canvas/README.md)' if hide_site else f'地址为 `{endpoint}`'
         header = f'''# Creatly Canvas · {label}环境
 
-本分支 `{branch}` 通过远程 MCP 连接 [{domain}]({site}/)，无需启动本地画布服务。
+本分支 `{branch}` 通过远程 MCP 连接 {site_link}，无需启动本地画布服务。
 
 ## 环境对应
 
 | 环境 | 网站 | GitHub 分支 |
 | --- | --- | --- |
-| 开发 | https://dev.yuanji.studio | dev |
-| 测试 | https://test.yuanji.studio | test |
-| 国内生产 | https://creatly.cn | main（默认，或 --region cn） |
+{internal_rows}| 国内生产 | https://creatly.cn | main（默认，或 --region cn） |
 | 海外生产 | https://creatly.ai | main --region global |
 
 分支选择开发、测试或生产环境；生产环境再用 `--region cn|global` 选择国内或海外站。默认国内，打开另一个网站不会自动切换插件。在目标站点分别授权并确认账号与空间，不跨站复用授权或应用 ID。
@@ -207,7 +234,7 @@ codex plugin add creatly-canvas@{marketplace_name}
 /plugin install creatly-canvas@{marketplace_name}
 ```
 
-首次连接时，按宿主提示完成 Creatly 的 OAuth 授权，在 **{domain}** 登录并选择空间。在会话里要求开始授权时，只发起一次宿主连接；宿主已打开网页后不再用浏览器或其他工具重复打开回执中的链接。之后由宿主保存凭据和自动刷新访问令牌；开启新任务、重启宿主或更新同一环境的插件时先复用已有连接，不每天执行 `/mcp` 验证。完整失效条件与排障见 [账号连接与续期]({connection_guide})。
+首次连接时，按宿主提示完成 Creatly 的 OAuth 授权，在 **{login_site}** 登录并选择空间。在会话里要求开始授权时，只发起一次宿主连接；宿主已打开网页后不再用浏览器或其他工具重复打开回执中的链接。之后由宿主保存凭据和自动刷新访问令牌；开启新任务、重启宿主或更新同一环境的插件时先复用已有连接，不每天执行 `/mcp` 验证。完整失效条件与排障见 [账号连接与续期]({connection_guide})。
 
 本次升级更改了插件和 MCP 的内部名称，宿主可能将其识别为新连接；旧版用户如遇授权提示，需按宿主引导重新连接一次。旧正式域名迁移至 `creatly.cn` 时也可能需要重新授权。
 
@@ -244,27 +271,7 @@ python3 scripts/package-workbuddy-connector.py {branch}{region_argument}
 
 ## CLI / 手动 MCP 配置
 
-Codex：
-
-```bash
-codex mcp add {server} --url {endpoint}
-codex mcp login {server}
-```
-
-Claude Code：
-
-```text
-claude mcp add --transport http {server} {endpoint}
-/mcp
-```
-
-手动 HTTP MCP 配置：
-
-```json
-{{"mcpServers": {{"{server}": {{"type": "http", "url": "{endpoint}"}}}}}}
-```
-
-手动 MCP 配置不包含插件创作技能；已通过插件连接时无需重复添加。
+{manual_setup}手动 MCP 配置不包含插件创作技能；已通过插件连接时无需重复添加。
 
 ## 公开技能与协议
 
@@ -313,7 +320,7 @@ python3 scripts/configure-environment.py {branch}{region_argument} --client work
             header += f'''### 豆包与千问办公
 
 - 豆包：运行 `python3 scripts/configure-environment.py {branch} --client doubao`。在 `dist/{branch}/doubao` 目录用豆包开发者 CLI 执行 `dbx preview --plugin`，会上传临时测试版至当前账号。仅供开发者测试，公开安装须另行发布。
-- 千问办公：运行 `python3 scripts/configure-environment.py {branch} --client qwenwork`。在「扩展 → 专家套件 → 添加 → 上传套件」导入 `dist/{branch}/qwenwork/creatly-canvas.zip`，在连接器中单独配置 Streamable HTTP 和 OAuth，地址为 `https://{domain}{MCP_ENDPOINT_PATH}`。
+- 千问办公：运行 `python3 scripts/configure-environment.py {branch} --client qwenwork`。在「扩展 → 专家套件 → 添加 → 上传套件」导入 `dist/{branch}/qwenwork/creatly-canvas.zip`，在连接器中单独配置 Streamable HTTP 和 OAuth，{endpoint_reference}。
 
 '''
         path.write_text(header + tail)
