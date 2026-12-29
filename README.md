@@ -138,6 +138,11 @@ python3 scripts/configure-environment.py dev --client workbuddy
 
 账号面板与凭据保存由各客户端管理；OpenAI 的应用 ID 仅用于 Codex 配置。每个客户端首次使用分别授权，后续按宿主能力自动续期。
 
+### 豆包与千问办公
+
+- 豆包：运行 `python3 scripts/configure-environment.py dev --client doubao`。在 `dist/dev/doubao` 目录用豆包开发者 CLI 执行 `dbx preview --plugin`，会上传临时测试版至当前账号。仅供开发者测试，公开安装须另行发布。
+- 千问办公：运行 `python3 scripts/configure-environment.py dev --client qwenwork`。在「扩展 → 专家套件 → 添加 → 上传套件」导入 `dist/dev/qwenwork/creatly-canvas.zip`，在连接器中单独配置 Streamable HTTP 和 OAuth，地址为 `https://dev.yuanji.studio/api/agent/mcp/v3`。
+
 ## 图片、视频、音频上传
 
 本地素材通过 upload prepare → 本机 HTTPS PUT → upload complete 登记。保留上传脚本与文件类型检查；详见 [上传脚本说明](plugins/creatly-canvas/scripts/README.md)。上传本身不提交生成、不扣除生成费用，工具可用性以对应后端实时目录为准。
