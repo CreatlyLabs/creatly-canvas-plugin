@@ -16,13 +16,11 @@ This submission uses the Codex package format. Keep the listing at `interface` i
 
 Use an isolated account with a writable project named Harbor Lights on the first page of projects. Add a text node named Opening beat with more than 60 characters and a frame named Lighthouse with a prompt and a valid saved image model. Leave Sound cue absent before the creation test. Run the five positive and three negative prompts in separate conversations and record the observed behavior. Reset the demo fixture between runs. Keep test credentials and access instructions in the secure dashboard fields.
 
-Review the public pages and play the video in a signed-out browser. The policy and terms must apply to this plugin and publisher. Supply the verified HTTPS links through environment variables and use a fresh destination for the final build.
+The global package includes the [privacy policy](https://creatly.ai/privacy) and [terms](https://creatly.ai/terms) from `submission.json`. Review both pages and play the video in a signed-out browser. Confirm that the pages cover this plugin and publisher. Use `--privacy-policy-url` and `--terms-of-service-url` to override the defaults if the URLs change. Supply the verified recording URL and use a fresh destination for the final build.
 
 ```bash
 python3 scripts/package-codex-submission.py main --region global \
   --output dist/main-global/codex-submission/final/creatly-canvas \
-  --privacy-policy-url "${PRIVACY_URL:?Set PRIVACY_URL}" \
-  --terms-of-service-url "${TERMS_URL:?Set TERMS_URL}" \
   --demo-recording-url "${DEMO_URL:?Set DEMO_URL}" \
   --require-review-materials
 ```

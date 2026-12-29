@@ -205,10 +205,13 @@ class CodexSubmissionTest(unittest.TestCase):
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(result.stdout)
-            self.assertEqual(payload['missing_review_materials'],
-                             ['privacyPolicyURL', 'termsOfServiceURL', 'demo_recording_url'])
+            self.assertEqual(payload['missing_review_materials'], ['demo_recording_url'])
             self.assertEqual(Path(payload['directory']), output.resolve())
             self.assertTrue(Path(payload['zip']).is_file())
+            with zipfile.ZipFile(payload['zip']) as archive:
+                interface = json.loads(archive.read('.codex-plugin/plugin.json'))['interface']
+                self.assertEqual(interface['privacyPolicyURL'], 'https://creatly.ai/privacy')
+                self.assertEqual(interface['termsOfServiceURL'], 'https://creatly.ai/terms')
             self.assertEqual(module.validate_submission(output)['interface']['displayName'], 'Creatly')
 
 

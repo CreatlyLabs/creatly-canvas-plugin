@@ -5,6 +5,8 @@
     "longDescription": "Filmmakers and creative teams can browse Creatly projects, organize storyboard cards, manage subjects and open links to individual frames. Check credit estimates before generating images or videos with an approved budget. A connected Creatly account is required. Local file uploads require a host that can run Python and transfer the selected file over HTTPS.",
     "developerName": "AXIOM PATH HOLDINGS PTE. LTD.",
     "category": "Creativity",
+    "privacyPolicyURL": "https://creatly.ai/privacy",
+    "termsOfServiceURL": "https://creatly.ai/terms",
     "supportURL": "https://github.com/CreatlyLabs/creatly-canvas-plugin/issues"
   },
   "review": {
