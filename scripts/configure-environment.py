@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import tempfile
+import zipfile
 from pathlib import Path
 
 ENVIRONMENTS = {
@@ -308,7 +309,62 @@ python3 scripts/configure-environment.py {branch}{region_argument} --client work
 账号面板与凭据保存由各客户端管理；OpenAI 的应用 ID 仅用于 Codex 配置。每个客户端首次使用分别授权，后续按宿主能力自动续期。
 
 '''
+        if region == 'cn':
+            header += f'''### 豆包与千问办公
+
+- 豆包：运行 `python3 scripts/configure-environment.py {branch} --client doubao`。在 `dist/{branch}/doubao` 目录用豆包开发者 CLI 执行 `dbx preview --plugin`，会上传临时测试版至当前账号。仅供开发者测试，公开安装须另行发布。
+- 千问办公：运行 `python3 scripts/configure-environment.py {branch} --client qwenwork`。在「扩展 → 专家套件 → 添加 → 上传套件」导入 `dist/{branch}/qwenwork/creatly-canvas.zip`，在连接器中单独配置 Streamable HTTP 和 OAuth，地址为 `https://{domain}{MCP_ENDPOINT_PATH}`。
+
+'''
         path.write_text(header + tail)
+
+def render_cn_client(staged, client, domain, version, key):
+    plugin = staged / 'plugins/creatly-canvas'
+    server = 'creatly' if key == 'main' else f'creatly-{key}'
+    url = f'https://{domain}{MCP_ENDPOINT_PATH}'
+    title = f'Creatly Canvas ({domain})'
+    description = '连接 Creatly 画布，查询项目、上传素材并管理媒体生成。'
+    manifest = {'name': f'{server}-canvas', 'version': version, 'description': description}
+    skill = plugin / 'skills/creatly-canvas'
+    shutil.rmtree(skill / 'agents')
+    (plugin / 'scripts/test_upload_file.py').unlink()
+    (plugin / 'README.md').unlink()
+
+    def write(path, data):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
+    if client == 'doubao':
+        # Doubao skills are self-contained. Keep relative reference links inside the skill.
+        for folder in ('docs', 'scripts'):
+            (plugin / folder).rename(skill / folder)
+        for page in (skill / 'references').glob('*.md'):
+            page.write_text(page.read_text().replace('../../../docs/', '../docs/')
+                            .replace('../../../scripts/', '../scripts/'))
+        source = skill / 'SKILL.md'
+        metadata = f'metadata:\n  display_name: "{title}"\n  display_description: "{description}"\n'
+        source.write_text(source.read_text().replace('\n---\n', '\n' + metadata + '---\n', 1))
+        display = {'displayName': {'zh': title}, 'displayDescription': {'zh': description}}
+        manifest['extensions'] = {'com.doubao': {**display, 'mcpServers': {server: display}}}
+        write(staged / 'plugin.json', manifest)
+        write(staged / 'mcp.json', {'mcpServers': {server: {'type': 'streamable-http', 'url': url}}})
+        (plugin / 'skills').rename(staged / 'skills')
+        shutil.rmtree(staged / 'plugins')
+        (staged / 'README.md').unlink()
+    else:
+        # QwenWork imports Claude-compatible kits. OAuth connectors are configured separately.
+        write(plugin / '.claude-plugin/plugin.json', manifest)
+        with zipfile.ZipFile(staged / 'creatly-canvas.zip', 'w') as archive:
+            for file in sorted(plugin.rglob('*')):
+                if file.is_file():
+                    entry = zipfile.ZipInfo(file.relative_to(plugin).as_posix())
+                    archive.writestr(entry, file.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+        shutil.rmtree(staged / 'plugins')
+        (staged / 'README.md').write_text(
+            f'# {title}\n\n在扩展 → 专家套件 → 添加 → 上传套件中安装 creatly-canvas.zip。\n'
+            f'在连接器中添加自定义 MCP，名称 {server}，选择 Streamable HTTP 和 OAuth，地址 {url}。\n'
+            '完成授权后，在新任务中使用 creatly-canvas 列出项目。\n')
+
 
 def render_deepseek(root, staged, domain, version, key):
     plugin = staged / 'plugins/creatly-canvas'
@@ -350,8 +406,10 @@ def export_package(root, environment, client, output, openai_app_id=None, region
     """Render from shared sources in isolation; never overwrite an existing package."""
     environment = normalize_environment(environment)
     resolve_environment(environment, region)
-    if client not in (*CLIENTS, 'deepseek', 'all'):
-        raise ValueError('Client must be all, codex, claude, deepseek, or workbuddy.')
+    if client not in (*CLIENTS, 'deepseek', 'doubao', 'qwenwork', 'all'):
+        raise ValueError('Client must be all, codex, claude, deepseek, doubao, qwenwork, or workbuddy.')
+    if client in ('doubao', 'qwenwork') and region != 'cn':
+        raise ValueError('Doubao and QwenWork require --region cn.')
     if openai_app_id is not None and client not in ('all', 'codex'):
         raise ValueError('--openai-app-id applies only to codex or all clients.')
     root, output = root.resolve(), output.resolve()
@@ -394,7 +452,9 @@ def export_package(root, environment, client, output, openai_app_id=None, region
             (plugin / '.app.json').unlink(missing_ok=True)
         shutil.rmtree(staged / 'config', ignore_errors=True)
         branch, domain, _, version = resolve_environment(environment, region)
-        if client == 'deepseek':
+        if client in ('doubao', 'qwenwork'):
+            render_cn_client(staged, client, domain, version, branch)
+        elif client == 'deepseek':
             render_deepseek(root, staged, domain, version, package_key(environment, region))
         else:
             manifests = '\n'.join(f'- `plugins/creatly-canvas/{adapter[0]}/plugin.json`'
@@ -423,7 +483,7 @@ def export_package(root, environment, client, output, openai_app_id=None, region
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('environment', choices=(*ENVIRONMENTS, 'main'))
-    parser.add_argument('--client', choices=('all', 'deepseek', *CLIENTS), default='all',
+    parser.add_argument('--client', choices=('all', 'deepseek', 'doubao', 'qwenwork', *CLIENTS), default='all',
                         help='Export only this client; default all configures the shared source in place.')
     parser.add_argument('--region', choices=REGIONS, default='cn',
                         help='Production site: cn (default) or global (creatly.ai).')
