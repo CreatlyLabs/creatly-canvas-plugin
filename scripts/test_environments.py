@@ -19,7 +19,6 @@ class EnvironmentPackagesTest(unittest.TestCase):
             root = Path(temp)
             for directory in ['plugins', '.claude-plugin', '.codebuddy-plugin']:
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
-            shutil.copy(ROOT / 'README.md', root / 'README.md')
             module.configure(root, 'test', 'plugin_asdk_app_testfixture')
             mapping_path = root / 'config/openai-apps.json'
             self.assertEqual(json.loads(mapping_path.read_text())['test'], 'asdk_app_testfixture')
@@ -41,7 +40,6 @@ class EnvironmentPackagesTest(unittest.TestCase):
             root = Path(temp)
             for directory in ['plugins', '.claude-plugin', '.codebuddy-plugin']:
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
-            shutil.copy(ROOT / 'README.md', root / 'README.md')
             plugin = root / 'plugins/creatly-canvas'
             # This fixture ID never goes into a released package or a live platform request.
             app_id = 'asdk_app_testfixture'
@@ -65,7 +63,6 @@ class EnvironmentPackagesTest(unittest.TestCase):
             root = Path(temp)
             for directory in ['plugins', '.claude-plugin', '.codebuddy-plugin']:
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
-            shutil.copy(ROOT / 'README.md', root / 'README.md')
             snapshot = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
             with self.assertRaises(ValueError):
                 module.configure(root, 'test', 'oauth-client-or-access-token')
@@ -76,7 +73,6 @@ class EnvironmentPackagesTest(unittest.TestCase):
             root = Path(temp)
             for directory in ['plugins', '.claude-plugin', '.codebuddy-plugin']:
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
-            shutil.copy(ROOT / 'README.md', root / 'README.md')
             for env in ['dev', 'test', 'production', 'dev']:
                 with self.subTest(environment=env):
                     module.configure(root, env)
@@ -91,11 +87,11 @@ class EnvironmentPackagesTest(unittest.TestCase):
                         self.assertEqual(manifest['version'], version)
                         self.assertEqual(manifest['homepage'], f'https://{domain}')
                         if host == 'codebuddy': self.assertEqual(manifest['mcpServers'], expected)
-                    for path in [root / 'README.md', plugin / 'README.md']:
-                        text = path.read_text()
-                        self.assertIn(f'--ref {branch}', text)
-                        self.assertIn(f'.git#{branch}', text)
-                        self.assertIn(f'/heads/{branch}.zip', text)
+                    self.assertFalse((root / 'README.md').exists())
+                    text = (plugin / 'README.md').read_text()
+                    self.assertIn(f'--ref {branch}', text)
+                    self.assertIn(f'.git#{branch}', text)
+                    self.assertIn(f'/heads/{branch}.zip', text)
                     for path in plugin.glob('skills/*/references/mcp-execution.md'):
                         self.assertIn(endpoint, path.read_text())
                     snapshot = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
@@ -107,7 +103,6 @@ class EnvironmentPackagesTest(unittest.TestCase):
             root = Path(temp)
             for directory in ['plugins', '.claude-plugin', '.codebuddy-plugin']:
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
-            shutil.copy(ROOT / 'README.md', root / 'README.md')
             protocol = root / 'plugins/creatly-canvas/skills/creatly-canvas/references/mcp-execution.md'
             protocol.write_text(protocol.read_text().replace('https://creatly.cn/api/agent/mcp/v3', 'https://yuanji.studio/api/agent/mcp/v2'))
             module.configure(root, 'production')
@@ -121,7 +116,6 @@ class EnvironmentPackagesTest(unittest.TestCase):
             root = Path(temp)
             for directory in ['plugins', '.claude-plugin', '.codebuddy-plugin']:
                 shutil.copytree(ROOT / directory, root / directory, ignore=shutil.ignore_patterns('node_modules'))
-            shutil.copy(ROOT / 'README.md', root / 'README.md')
             plugin = root / 'plugins/creatly-canvas'
             module.configure(root, 'test')
             connections = {name: (plugin / name).read_bytes() for name in ['.mcp.json', '.mcp.claude.json']}
@@ -138,8 +132,7 @@ class EnvironmentPackagesTest(unittest.TestCase):
                 if host == 'codebuddy':
                     self.assertEqual(manifest['mcpServers'], codebuddy_connection)
             self.assertEqual(list(codebuddy_connection), ['creatly'])
-            for path in [root / 'README.md', plugin / 'README.md']:
-                self.assertIn('一次授权与自动续期', path.read_text())
+            self.assertIn('一次授权与自动续期', (plugin / 'README.md').read_text())
 
     def test_release_packages_only_declare_remote_oauth_no_local_bridge_or_credentials(self):
         plugin = ROOT / 'plugins/creatly-canvas'
@@ -160,7 +153,6 @@ class ClientPackagesTest(unittest.TestCase):
         for directory in ['plugins', '.agents', '.claude-plugin', '.codebuddy-plugin', 'config']:
             shutil.copytree(ROOT / directory, destination / directory,
                             ignore=shutil.ignore_patterns('node_modules', '__pycache__', '*.pyc'))
-        shutil.copy(ROOT / 'README.md', destination / 'README.md')
         return destination
 
     def snapshot(self, root):
