@@ -6,8 +6,6 @@
 
 | 环境 | 网站 | GitHub 分支 |
 | --- | --- | --- |
-| 开发 | https://dev.yuanji.studio | dev |
-| 测试 | https://test.yuanji.studio | test |
 | 国内生产 | https://creatly.cn | main（默认，或 --region cn） |
 | 海外生产 | https://creatly.ai | main --region global |
 
